@@ -32,6 +32,8 @@ header { position: relative; display: flex; align-items: flex-end; justify-conte
 header { width: 100vw; margin-left: calc(50% - 50vw); padding-left: 28px; padding-right: 28px; }
 header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; border-bottom: 1px solid var(--rule); }
 body { overflow-x: hidden; }
+.ttl { display: flex; flex-direction: column; gap: 5px; }
+.hdate { font-size: 13px; color: var(--muted, #6b6b6b); letter-spacing: .02em; line-height: 1; }
 h1 { font-family: var(--display); font-weight: var(--title-weight); font-size: var(--title-size); letter-spacing: var(--title-track); line-height: 1; margin: 0; }
 
 .cluebar { display: flex; align-items: center; gap: 8px; background: var(--bar-bg); border: 1.5px solid var(--bar-line); border-radius: var(--r-ui); padding: 8px 10px; min-height: 72px; box-sizing: border-box; }
@@ -178,7 +180,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
 <div class="snow" id="snow" aria-hidden="true"></div>
 <main class="page">
   <header>
-    <h1>Mount Mirvu</h1>
+    <div class="ttl"><h1>Mount Mirvu</h1><div class="hdate" id="hdate"></div></div>
     <div class="hbtns">
     <button class="menubtn" id="helpbtn" aria-haspopup="dialog" aria-label="How to play">?</button>
     <div class="menuwrap">
@@ -1017,7 +1019,8 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     P.words.forEach(function (w, k) { var n = { id: k + 1, ans: w[0], clue: w[1], col: P.flipX ? 1 - w[2] : w[2], row: maxR - w[3] }; NODES.push(n); byId[n.id] = n; byAns[n.ans] = n.id; });
     NODES.sort(function (a, b) { return b.row - a.row || a.col - b.col; });
     EDGES = P.edges.map(function (e) { return [byAns[e[0]], byAns[e[1]], e[2] || 'compound']; });
-    ALL.p = i; S = ALL.s[i] || (ALL.s[i] = fresh()); HIST = [];
+    ALL.p = i; var hd = document.getElementById('hdate'); if (hd) hd.textContent = dayName(i).split(' \u00b7')[0];
+    S = ALL.s[i] || (ALL.s[i] = fresh()); HIST = [];
     if (!NODES.every(function (n) { return S.letters[n.id] && S.letters[n.id].length === n.ans.length; })) S = ALL.s[i] = fresh();
     markMenu();
     buildBoard(); render(); fit();
@@ -1158,7 +1161,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     EDGES.forEach(function (e) {
       var a = byId[e[0]], b = byId[e[1]], x1, y1, x2, y2;
       var up = a.y > b.y, lo = up ? a : b, hi = up ? b : a, sw = ((maxRowZ - lo.row) % 2 === 0) ? 1 : -1;
-      var lx = Math.max(a.w, b.w) < 200 ? 0.5 : 0.5; x1 = a.x + a.w * (up ? (sw > 0 ? 0.65 : 0.35) : (sw > 0 ? 0.35 : 0.65)); x2 = b.x + b.w * (up ? (sw > 0 ? 0.35 : 0.65) : (sw > 0 ? 0.65 : 0.35));
+      var lx = Math.max(a.w, b.w) < 200 ? 0.5 : 0.5; x1 = a.x + a.w * 0.5; x2 = b.x + b.w * 0.5;
       if (a.y < b.y) { y1 = a.y + CELL + 3; y2 = b.y - 5; } else { y1 = a.y - 3; y2 = b.y + CELL + 5; }
       var dir = y2 < y1 ? -1 : 1, ya = y1 + 3 * dir, yb = y2 - 13 * dir, my = (ya + yb) / 2;
       var line = document.createElementNS(svgNS, 'path');
