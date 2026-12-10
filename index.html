@@ -32,8 +32,9 @@ header { position: relative; display: flex; align-items: flex-end; justify-conte
 header { width: 100vw; margin-left: calc(50% - 50vw); padding-left: 28px; padding-right: 28px; }
 header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; border-bottom: 1px solid var(--rule); }
 body { overflow-x: hidden; }
-.ttl { display: flex; flex-direction: column; gap: 5px; }
-.hdate { font-size: 13px; color: var(--muted, #6b6b6b); letter-spacing: .02em; line-height: 1; }
+.ttl { display: flex; flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
+@media (max-width: 480px) { .ttl { flex-direction: column; align-items: flex-start; gap: 5px; } .hdate { top: 0; } }
+.hdate { font-size: 13px; position: relative; top: -1px; color: var(--muted, #6b6b6b); letter-spacing: .02em; line-height: 1; }
 h1 { font-family: var(--display); font-weight: var(--title-weight); font-size: var(--title-size); letter-spacing: var(--title-track); line-height: 1; margin: 0; }
 
 .cluebar { display: flex; align-items: center; gap: 8px; background: var(--bar-bg); border: 1.5px solid var(--bar-line); border-radius: var(--r-ui); padding: 8px 10px; min-height: 72px; box-sizing: border-box; }
