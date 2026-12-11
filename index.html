@@ -1163,7 +1163,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     [[fmt(S.ms), 'Time'], [String(S.hints), S.hints === 1 ? 'Hint' : 'Hints'], [String(EDGES.length), 'Links']].forEach(function (x) { var d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = x[0]; d.lastChild.textContent = x[1]; st.appendChild(d); });
     var N = PUZZLES[ALL.p].note, dk = document.getElementById('resdyk'); dk.hidden = !N;
     if (N) { var md = dateOf(ALL.p).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); dk.firstChild.textContent = 'Did you know? \u00b7 ' + (N.kind === 'history' ? 'On ' + md + ', ' + N.year : md); dk.children[1].textContent = N.title; dk.lastChild.textContent = N.text; }
-    var nxt = nextPuzzle(), nb = document.getElementById('resnext'); nb.textContent = nxt < 0 ? 'Done' : nxt < ALL.p ? '\u2190 ' + dayName(nxt) : dayName(nxt) + ' \u2192';
+    var nxt = nextPuzzle(), nb = document.getElementById('resnext'); var onToday = ALL.p === todayIndex(); nb.textContent = nxt < 0 ? (onToday ? 'See you tomorrow' : 'All caught up') : (onToday && nxt === ALL.p - 1) ? 'Play yesterday\u2019s' : 'Keep climbing'; if (nxt >= 0) { nb.title = 'Play ' + dayName(nxt); nb.setAttribute('aria-label', nb.textContent + ': ' + dayName(nxt)); } else { nb.removeAttribute('title'); nb.removeAttribute('aria-label'); }
     resEl.hidden = false; nb.focus();
   }
   function nextPuzzle() { var j; for (j = ALL.p - 1; j >= 0; j--) if (unlocked(j) && !(ALL.s[j] && ALL.s[j].won)) return j; for (j = ALL.p + 1; j < PUZZLES.length; j++) if (unlocked(j) && !(ALL.s[j] && ALL.s[j].won)) return j; return -1; }
