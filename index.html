@@ -227,9 +227,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     <h2 id="restitle"></h2>
     <div class="rule"></div>
     <div class="stats" id="resstats"></div>
-    <div class="chips" id="reschips"></div>
     <div class="dyk" id="resdyk" hidden><div class="dyk-k"></div><b></b><p></p></div>
-    <div class="minigrid" id="resgrid" aria-hidden="true"></div>
     <div class="btnrow"><button class="ghost" id="resshare">Share</button><button id="resnext">Next puzzle</button></div>
     <button class="ghost" id="resclose" style="align-self:center;border:0;height:32px;text-decoration:underline;padding:0">View board</button>
   </div>
@@ -1162,17 +1160,8 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     document.getElementById('restitle').textContent = verdict();
     var st = document.getElementById('resstats'); st.innerHTML = '';
     [[fmt(S.ms), 'Time'], [String(S.hints), S.hints === 1 ? 'Hint' : 'Hints'], [String(EDGES.length), 'Links']].forEach(function (x) { var d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = x[0]; d.lastChild.textContent = x[1]; st.appendChild(d); });
-    var ch = document.getElementById('reschips'); ch.innerHTML = '';
-    EDGES.forEach(function (e) { var p = document.createElement('span'); p.className = 'expill'; p.textContent = chipText(byId[e[0]], byId[e[1]], e[2]); ch.appendChild(p); });
     var N = PUZZLES[ALL.p].note, dk = document.getElementById('resdyk'); dk.hidden = !N;
     if (N) { var md = dateOf(ALL.p).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); dk.firstChild.textContent = 'Did you know? \u00b7 ' + (N.kind === 'history' ? 'On ' + md + ', ' + N.year : md); dk.children[1].textContent = N.title; dk.lastChild.textContent = N.text; }
-    var g = document.getElementById('resgrid'); g.innerHTML = '';
-    var rows = {}; NODES.forEach(function (n) { (rows[n.row] = rows[n.row] || []).push(n); });
-    Object.keys(rows).sort().forEach(function (r) {
-      var row = document.createElement('div'); row.className = 'minirow';
-      rows[r].sort(function (a, b) { return a.col - b.col; }).forEach(function (n) { var w = document.createElement('div'); w.className = 'miniw'; n.ans.split('').forEach(function (c, i) { var q = document.createElement('i'); if (S.hinted[n.id][i]) q.className = 'h'; w.appendChild(q); }); row.appendChild(w); });
-      g.appendChild(row);
-    });
     var nxt = nextPuzzle(), nb = document.getElementById('resnext'); nb.textContent = nxt < 0 ? 'Done' : nxt < ALL.p ? '\u2190 ' + dayName(nxt) : dayName(nxt) + ' \u2192';
     resEl.hidden = false; nb.focus();
   }
@@ -1183,8 +1172,11 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
   document.getElementById('resnext').addEventListener('click', function () { var j = nextPuzzle(); hideResults(); if (j >= 0) loadPuzzle(j); });
   document.getElementById('resshare').addEventListener('click', function () {
     var txt = 'Mount Mirvu \u00B7 ' + dayName(ALL.p) + '\n' + fmt(S.ms) + ' \u00B7 ' + (S.hints ? S.hints + (S.hints === 1 ? ' hint' : ' hints') : 'no hints') + '\n' + gridText();
+    txt += '\nhttps://mountmirvu.com';
     function done(ok) { toast(ok ? 'Copied to clipboard' : 'Could not copy', 1500); }
-    try { navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(fallbackCopy(txt)); }); } catch (e) { done(fallbackCopy(txt)); }
+    function copy() { try { navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(fallbackCopy(txt)); }); } catch (e) { done(fallbackCopy(txt)); } }
+    // System share sheet (iOS, Android, macOS Safari, Windows); copy where it is missing or refused. Cancelling the sheet does nothing.
+    if (navigator.share) { try { navigator.share({ text: txt }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); }); } catch (e) { copy(); } } else copy();
   });
   function fallbackCopy(t) { try { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } }
   document.getElementById('results').addEventListener('click', function () { setMenu(false); showResults(); });
