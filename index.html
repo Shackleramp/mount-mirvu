@@ -199,6 +199,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
         <button role="menuitem" id="results" hidden>Show results</button>
         <button role="menuitem" id="snd">Sound: on</button>
         <button role="menuitem" id="reset">Start over</button>
+        <button role="menuitem" id="autosolve" hidden>Solve and show card (preview)</button>
         <div class="menulabel">Today</div>
         <span id="todaylist"></span>
         <div class="menulabel" id="archlabel">Archive</div>
@@ -1391,6 +1392,8 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
   helpEl.addEventListener('click', function (ev) { if (ev.target === helpEl) setHelp(false); });
   menuBtn.addEventListener('click', function (ev) { ev.stopPropagation(); setMenu(menuEl.hidden); });
   document.addEventListener('click', function () { setMenu(false); });
+    // Preview only (?preview): fill in every answer so the success screen and its card can be checked without playing.
+    (function () { var b = document.getElementById('autosolve'); b.hidden = !PREVIEW; b.addEventListener('click', function () { setMenu(false); if (S.won) { showResults(); return; } NODES.forEach(function (n) { S.letters[n.id] = n.ans.split(''); S.solved[n.id] = true; }); render(); }); })();
     document.getElementById('reset').addEventListener('click', function () { setMenu(false); S = ALL.s[ALL.p] = fresh(); render(); });
   (function () { var box = document.getElementById('pzlist'); PUZZLES.map(function (P, i) { return i; }).reverse().forEach(function (i) { var b = document.createElement('button'); b.setAttribute('role', 'menuitem'); b.className = 'pz'; b.setAttribute('data-pz', i); b.textContent = dayName(i); if (!unlocked(i)) return; b.addEventListener('click', function () { if (!unlocked(i)) return; setMenu(false); loadPuzzle(i); }); (i === todayIndex() ? document.getElementById('todaylist') : box).appendChild(b); }); document.getElementById('archlabel').hidden = !box.children.length; })();
   window.addEventListener('resize', function () { if (calcBW() !== BW) { buildBoard(); render(); } fit(); });
