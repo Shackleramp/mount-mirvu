@@ -12,10 +12,11 @@
 :root, :root[data-skin="newsprint"] {
   --bg: #ffffff; --ink: #121212; --muted: #5f5f5f; --rule: #121212; --focus: #121212;
   --cell: 32px; --gap: 0px; --cell-bg: #ffffff; --cell-line: #121212; --cell-ink: #121212;
-  --sel-bg: #a7d8ff; --sel-line: #121212; --cur-bg: #ffda00; --cur-line: #121212;
-  --solved-bg: #121212; --solved-ink: #ffffff; --solved-line: #121212;
-  --edge: #a3a3a3; --edge-full: #121212; --pill-bg: #121212; --pill-ink: #ffffff; --pill-line: #121212;
-  --bar-bg: #dcefff; --bar-line: transparent; --key-bg: #e4e4e4; --key-ink: #121212; --key-line: transparent;
+  --accent: #1d4fb8; --accent-pale: #e4edff; /* Glacier: the game's one signature color */
+  --sel-bg: #b8cffc; --sel-line: #121212; --cur-bg: #ffd84a; --cur-line: #121212;
+  --solved-bg: var(--accent); --solved-ink: #ffffff; --solved-line: var(--accent);
+  --edge: #a3a3a3; --edge-full: var(--accent); --pill-bg: var(--accent); --pill-ink: #ffffff; --pill-line: var(--accent);
+  --bar-bg: var(--accent-pale); --bar-line: transparent; --key-bg: #e4e4e4; --key-ink: #121212; --key-line: transparent;
   --bad: #c8102e;
   --r-cell: 0px; --r-ui: 0px; --r-key: 4px; --r-btn: 99px; --r-pill: 99px;
   --display: "Libre Baskerville", Georgia, "Times New Roman", serif;
@@ -36,7 +37,7 @@ body { overflow-x: hidden; }
 @media (max-width: 480px) { .ttl { flex-direction: column; align-items: flex-start; gap: 5px; } .hdate { top: 0; } }
 .htag { margin-left: 8px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
 @media (max-width: 480px) { .htag { margin-left: 6px; } }
-.dyk { text-align: left; border: 1px solid var(--ink); padding: 12px 14px; }
+.dyk { text-align: left; border-left: 4px solid var(--accent); background: var(--accent-pale); padding: 12px 14px; }
 .dyk .dyk-k { font: 600 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .dyk b { display: block; font-family: var(--display); font-size: 18px; line-height: 1.2; margin: 4px 0 4px; }
 .dyk p { margin: 0; font-size: 14px; line-height: 1.45; }
@@ -106,7 +107,7 @@ h1 { font-family: var(--display); font-weight: var(--title-weight); font-size: v
 .sheet h2 { font-family: var(--display); font-weight: var(--title-weight); font-size: 20px; margin: 0; }
 .sheet .howlist { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
 .sheet p { margin: 0; font-size: 15px; line-height: 1.5; }
-.sheet button { align-self: flex-end; height: 40px; padding: 0 20px; border-radius: var(--r-btn); border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); font: 600 14px var(--body); cursor: pointer; }
+.sheet button { align-self: flex-end; height: 40px; padding: 0 20px; border-radius: var(--r-btn); border: 1.5px solid var(--accent, var(--ink)); background: var(--accent, var(--ink)); color: var(--bg); font: 600 14px var(--body); cursor: pointer; }
 .sheethead { display: flex; align-items: center; justify-content: space-between; }
 .sheet .xbtn { align-self: auto; width: 36px; height: 36px; padding: 0; margin-right: -8px; border: 0; background: transparent; color: var(--ink); font-size: 26px; line-height: 1; }
 .ex2 { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; }
@@ -165,7 +166,7 @@ h1 { font-family: var(--display); font-weight: var(--title-weight); font-size: v
 .miniw i.h { background: var(--bg); border: 1.5px solid var(--ink); }
 .btnrow { display: flex; gap: 10px; }
 .sheet .btnrow button { flex: 1; align-self: stretch; }
-.sheet button.ghost { background: transparent; color: var(--ink); }
+.sheet button.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .cell.wrong, .cell.shake, .result { animation: none; } .board.celebrate .cell, .board.celebrate .pill { animation: none; } .confetti { display: none; } }
 @media (max-height: 760px) { .page { padding-top: 8px; gap: 8px; } header { padding-bottom: 6px; } h1 { font-size: 26px; } .cluebar { min-height: 64px; } }
 @media (max-height: 700px) { .key { height: 34px; } .keys { gap: 4px; padding: 6px 0 8px; } .navbtn { width: 34px; height: 34px; font-size: 22px; } .revealbtn { height: 34px; } .navrow { padding-bottom: 0; } }
@@ -239,9 +240,9 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     <p><b>A new word climb every day.</b> Fill in the hidden words to climb from the <b>bottom</b> word to the <b>top</b> word.</p>
     <p>Each label tells you how the lower word relates to the one above it: SPARK <b>causes</b> FIRE.</p>
     <div class="ex2" role="img" aria-label="Example: SPARK causes FIRE">
-      <div class="exw"><span class="cell" style="background:#fff;color:#121212"></span><span class="cell" style="background:#fff;color:#121212"></span><span class="cell" style="background:#fff;color:#121212"></span><span class="cell" style="background:#fff;color:#121212"></span></div>
+      <div class="exw"><span class="cell" style="background:var(--cell-bg);color:var(--cell-ink);border-color:var(--cell-line)"></span><span class="cell" style="background:var(--cell-bg);color:var(--cell-ink);border-color:var(--cell-line)"></span><span class="cell" style="background:var(--cell-bg);color:var(--cell-ink);border-color:var(--cell-line)"></span><span class="cell" style="background:var(--cell-bg);color:var(--cell-ink);border-color:var(--cell-line)"></span></div>
       <div class="exconn"><svg width="60" height="58" aria-hidden="true"><path d="M44,57 L44,50 C44,34 16,34 16,22 L16,10" fill="none" class="edge-line full"/><polygon points="11,11 21,11 16,2" class="arrow full"/></svg><span class="pill">causes</span></div>
-      <div class="exw"><span class="cell" style="background:#121212;color:#fff">S</span><span class="cell" style="background:#121212;color:#fff">P</span><span class="cell" style="background:#121212;color:#fff">A</span><span class="cell" style="background:#121212;color:#fff">R</span><span class="cell" style="background:#121212;color:#fff">K</span></div>
+      <div class="exw"><span class="cell">S</span><span class="cell">P</span><span class="cell">A</span><span class="cell">R</span><span class="cell">K</span></div>
     </div>
     <ul class="howlist">
       <li>Solve the words in any order. Solved words help their neighbors.</li>
