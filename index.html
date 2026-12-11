@@ -35,8 +35,6 @@ header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%
 body { overflow-x: hidden; }
 .ttl { display: flex; flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
 @media (max-width: 480px) { .ttl { flex-direction: column; align-items: flex-start; gap: 5px; } .hdate { top: 0; } }
-.htag { margin-left: 8px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
-@media (max-width: 480px) { .htag { margin-left: 6px; } }
 .dyk { text-align: left; border-left: 4px solid var(--accent); background: var(--accent-pale); padding: 12px 14px; }
 .dyk .dyk-k { font: 600 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .dyk b { display: block; font-family: var(--display); font-size: 18px; line-height: 1.2; margin: 4px 0 4px; }
@@ -256,7 +254,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
 <script>
 (function () {
   // Each word: [answer, clue, column (0 left, 1 right, 2 full width), row (0-3)]. Edges: [from, to, link type].
-  // Optional note ("Did you know?" card on the results screen): { kind: 'day' (observance; also tagged beside the date) or 'history' (needs year), title, text, src (source URL, for review only, not shown) }.
+  // Optional note ("Did you know?" card on the results screen): { kind: 'day' (observance) or 'history' (needs year), title, text, src (source URL, for review only, not shown) }.
   var PUZZLES = [
     { words: [
         ['DENTIST', null, 2, 0],
@@ -1075,7 +1073,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     P.words.forEach(function (w, k) { var n = { id: k + 1, ans: w[0], clue: w[1], col: P.flipX ? 1 - w[2] : w[2], row: maxR - w[3] }; NODES.push(n); byId[n.id] = n; byAns[n.ans] = n.id; });
     NODES.sort(function (a, b) { return b.row - a.row || a.col - b.col; });
     EDGES = P.edges.map(function (e) { return [byAns[e[0]], byAns[e[1]], e[2] || 'compound']; });
-    ALL.p = i; var hd = document.getElementById('hdate'); if (hd) { hd.textContent = dayName(i).split(' \u00b7')[0]; if (P.note && P.note.kind === 'day') { var tg = document.createElement('span'); tg.className = 'htag'; tg.textContent = P.note.title; hd.appendChild(tg); } }
+    ALL.p = i; var hd = document.getElementById('hdate'); if (hd) { hd.textContent = dayName(i).split(' \u00b7')[0]; }
     S = ALL.s[i] || (ALL.s[i] = fresh()); HIST = [];
     if (!NODES.every(function (n) { return S.letters[n.id] && S.letters[n.id].length === n.ans.length; })) S = ALL.s[i] = fresh();
     markMenu();
