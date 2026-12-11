@@ -34,6 +34,12 @@ header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%
 body { overflow-x: hidden; }
 .ttl { display: flex; flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
 @media (max-width: 480px) { .ttl { flex-direction: column; align-items: flex-start; gap: 5px; } .hdate { top: 0; } }
+.htag { margin-left: 8px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+@media (max-width: 480px) { .htag { margin-left: 6px; } }
+.dyk { text-align: left; border: 1px solid var(--ink); padding: 12px 14px; }
+.dyk .dyk-k { font: 600 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dyk b { display: block; font-family: var(--display); font-size: 18px; line-height: 1.2; margin: 4px 0 4px; }
+.dyk p { margin: 0; font-size: 14px; line-height: 1.45; }
 .hdate { font-size: 13px; position: relative; top: -1px; color: var(--muted, #6b6b6b); letter-spacing: .02em; line-height: 1; }
 h1 { font-family: var(--display); font-weight: var(--title-weight); font-size: var(--title-size); letter-spacing: var(--title-track); line-height: 1; margin: 0; }
 
@@ -222,6 +228,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     <div class="rule"></div>
     <div class="stats" id="resstats"></div>
     <div class="chips" id="reschips"></div>
+    <div class="dyk" id="resdyk" hidden><div class="dyk-k"></div><b></b><p></p></div>
     <div class="minigrid" id="resgrid" aria-hidden="true"></div>
     <div class="btnrow"><button class="ghost" id="resshare">Share</button><button id="resnext">Next puzzle</button></div>
     <button class="ghost" id="resclose" style="align-self:center;border:0;height:32px;text-decoration:underline;padding:0">View board</button>
@@ -249,6 +256,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
 <script>
 (function () {
   // Each word: [answer, clue, column (0 left, 1 right, 2 full width), row (0-3)]. Edges: [from, to, link type].
+  // Optional note ("Did you know?" card on the results screen): { kind: 'day' (observance; also tagged beside the date) or 'history' (needs year), title, text, src (source URL, for review only, not shown) }.
   var PUZZLES = [
     { words: [
         ['DENTIST', null, 2, 0],
@@ -450,7 +458,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
         ['POWER', 'Electricity from an outlet, or authority over others', 2, 4],
         ['PRESIDENT', null, 2, 5]],
       edges: [['DETECTIVE','CLUE','seeks'],['CLUE','CROSSWORD','foundin'],['CROSSWORD','GRID','builton'],['GRID','POWER','supplies'],['POWER','PRESIDENT','heldby']] },
-    { words: [
+    { note: { kind: 'day', title: 'International Mountain Day', text: 'The UN set aside December 11 for mountains after naming 2002 the International Year of Mountains. It was first observed in 2003, and each year has its own theme: in 2025 it was glaciers.', src: 'https://www.timeanddate.com/holidays/un/international-mountain-day' }, words: [
         ['BLACKSMITH', null, 2, 0],
         ['ANVIL', 'Wile E. Coyote\'s falling weight, or iron block struck by hammer', 2, 1],
         ['EAR', 'Organ with a lobe, or head of grain', 2, 2],
@@ -474,7 +482,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
         ['PEA', 'Small round green seed in a pod, or tiny rolling ball that makes a shrill sound', 2, 4],
         ['PRINCESS', null, 2, 5]],
       edges: [['COMPOSER','SCORE','writes'],['SCORE','REFEREE','calledby'],['REFEREE','WHISTLE','blows'],['WHISTLE','PEA','contains'],['PEA','PRINCESS','troubles']] },
-    { words: [
+    { note: { kind: 'history', year: 1911, title: 'First to the South Pole', text: 'Roald Amundsen and four Norwegian teammates became the first people to reach the South Pole, traveling on skis with dog sledges. Robert Falcon Scott\'s British party arrived about five weeks later.', src: 'https://www.amnh.org/exhibitions/race-to-the-end-of-the-earth/amundsen/timeline' }, words: [
         ['CAMPFIRE', null, 2, 0],
         ['MATCH', 'Small stick struck to make a flame, or contest between two players', 2, 1],
         ['TENNIS', 'Wimbledon sport, or game with love, deuce and advantage', 2, 2],
@@ -498,7 +506,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
         ['CATTLE', 'Herd animals raised for beef, or moo-ing group', 2, 4],
         ['COWBOY', null, 2, 5]],
       edges: [['SOUP','STOCK','uses'],['STOCK','COMPANY','issuedby'],['COMPANY','BRAND','owns'],['BRAND','CATTLE','marks'],['CATTLE','COWBOY','herdedby']] },
-    { words: [
+    { note: { kind: 'history', year: 1903, title: 'The first airplane flight', text: 'Near Kitty Hawk, North Carolina, Orville Wright made the first powered, controlled airplane flight: 12 seconds and 120 feet, with Wilbur running alongside. The brothers flew three more times that day.', src: 'https://www.nps.gov/articles/firstflight.htm' }, words: [
         ['PHONE', null, 2, 0],
         ['CHARGE', 'Fee on a statement, or what a dead battery lacks', 2, 1],
         ['BILL', 'Utility statement due monthly, or a proposed law awaiting a vote', 2, 2],
@@ -1037,6 +1045,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
 
   ];
   var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function dateOf(i) { return new Date(LAUNCH.getFullYear(), LAUNCH.getMonth(), LAUNCH.getDate() + i); }
   function dayName(i) { var d = new Date(LAUNCH.getFullYear(), LAUNCH.getMonth(), LAUNCH.getDate() + i); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + (i >= 77 && i < 90 ? ' \u00b7 Hard' : ''); }
   // Daily puzzle: puzzle #1 (index 0) is dated LAUNCH (a Monday), then one per day in the player's local time. Public launch is Nov 30, so Weeks 1-2 start as archive.
   var LAUNCH = new Date(2026, 10, 16);
@@ -1064,7 +1073,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     P.words.forEach(function (w, k) { var n = { id: k + 1, ans: w[0], clue: w[1], col: P.flipX ? 1 - w[2] : w[2], row: maxR - w[3] }; NODES.push(n); byId[n.id] = n; byAns[n.ans] = n.id; });
     NODES.sort(function (a, b) { return b.row - a.row || a.col - b.col; });
     EDGES = P.edges.map(function (e) { return [byAns[e[0]], byAns[e[1]], e[2] || 'compound']; });
-    ALL.p = i; var hd = document.getElementById('hdate'); if (hd) hd.textContent = dayName(i).split(' \u00b7')[0];
+    ALL.p = i; var hd = document.getElementById('hdate'); if (hd) { hd.textContent = dayName(i).split(' \u00b7')[0]; if (P.note && P.note.kind === 'day') { var tg = document.createElement('span'); tg.className = 'htag'; tg.textContent = P.note.title; hd.appendChild(tg); } }
     S = ALL.s[i] || (ALL.s[i] = fresh()); HIST = [];
     if (!NODES.every(function (n) { return S.letters[n.id] && S.letters[n.id].length === n.ans.length; })) S = ALL.s[i] = fresh();
     markMenu();
@@ -1153,6 +1162,8 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     [[fmt(S.ms), 'Time'], [String(S.hints), S.hints === 1 ? 'Hint' : 'Hints'], [String(EDGES.length), 'Links']].forEach(function (x) { var d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = x[0]; d.lastChild.textContent = x[1]; st.appendChild(d); });
     var ch = document.getElementById('reschips'); ch.innerHTML = '';
     EDGES.forEach(function (e) { var p = document.createElement('span'); p.className = 'expill'; p.textContent = chipText(byId[e[0]], byId[e[1]], e[2]); ch.appendChild(p); });
+    var N = PUZZLES[ALL.p].note, dk = document.getElementById('resdyk'); dk.hidden = !N;
+    if (N) { var md = dateOf(ALL.p).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); dk.firstChild.textContent = 'Did you know? \u00b7 ' + (N.kind === 'history' ? 'On ' + md + ', ' + N.year : md); dk.children[1].textContent = N.title; dk.lastChild.textContent = N.text; }
     var g = document.getElementById('resgrid'); g.innerHTML = '';
     var rows = {}; NODES.forEach(function (n) { (rows[n.row] = rows[n.row] || []).push(n); });
     Object.keys(rows).sort().forEach(function (r) {
