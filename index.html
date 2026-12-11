@@ -1051,6 +1051,8 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
   var LAUNCH = new Date(2026, 10, 16);
   function todayIndex() { var n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()), d = Math.round((t - LAUNCH) / 86400000); return Math.max(0, Math.min(d, PUZZLES.length - 1)); }
   var PREVIEW = /[?&]preview/.test(location.search);
+  // ?day=YYYY-MM-DD opens that date's puzzle if it is unlocked (add ?preview for future dates); otherwise today's.
+  function linkedIndex() { var m = /[?&]day=(\d{4})-(\d{2})-(\d{2})/.exec(location.search); if (m) { var i = Math.round((new Date(+m[1], m[2] - 1, +m[3]) - LAUNCH) / 86400000); if (i >= 0 && i < PUZZLES.length && unlocked(i)) return i; } return todayIndex(); }
   function unlocked(i) { return PREVIEW || i <= todayIndex(); }
   var NODES = [], EDGES = [], byId = {};
   var CELL = 32, GAP = 0, BW = 352, BH = 394, ROWGAP = 70, STRETCH = 0, MAXROW = 5;
@@ -1407,7 +1409,7 @@ body[data-theme='newyear'] .flake:nth-child(5n) { background: #3DBE7A; }
     for (var k = 0; k < ALL.s.length; k++) if (ALL.s[k] && !valid(ALL.s[k])) ALL.s[k] = null;
     buildKeys();
     document.getElementById('revealbtn').addEventListener('click', hint);
-    ALL.p = todayIndex(); loadPuzzle(ALL.p);
+    ALL.p = linkedIndex(); loadPuzzle(ALL.p);
     try { if (!localStorage.getItem('linkwork-seen-help')) { localStorage.setItem('linkwork-seen-help', '1'); setHelp(true); } } catch (e) { setHelp(true); }
     try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return ALL; }); } catch (e) {}
   }
