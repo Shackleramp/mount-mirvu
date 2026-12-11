@@ -13,7 +13,7 @@ errs, warns = [], []
 lab = s[s.index('var LABELS'):s.index('};', s.index('var LABELS'))]
 keys = set(re.findall(r"(\w+): '", lab))
 body = s[s.index('var PUZZLES'):]
-ps = re.findall(r"\{ (?:theme: '\w+', )?words: \[(.*?)\],\s*edges: \[(.*?)\] \}", body, re.S)
+ps = re.findall(r"\{ (?:(?:theme: '\w+'|note: \{(?:[^{}']|'(?:[^'\\]|\\.)*')*\}), )*words: \[(.*?)\],\s*edges: \[(.*?)\] \}", body, re.S)
 BRIT = 'colour armour theatre harbour centre grey favour honour neighbour flavour labour odour metre litre fibre'.split()
 allw = []
 for n, (w, e) in enumerate(ps):
